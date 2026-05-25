@@ -1,0 +1,144 @@
+{
+  "name": "BONUS_UPTIMEMONITOR",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0f0a9993-1e03-454c-b21d-5c9cf2d45f56",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://demo.invoiceninja.com/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "fbe3c114-680d-46dd-aa64-7f23ed198bbc",
+      "name": "HTTP Request",
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2ae6a7ae-ec95-4775-8dbf-e6f2554335fc",
+              "leftValue": "={{$json[\"statusCode\"]}}",
+              "rightValue": "200",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "64b49361-f7b0-490d-93a4-1ae5fc32f913",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "1598534270",
+        "text": "=⚠️ Uptime Monitor Alert  Application returned non-200 response.  Status Code: {{$json[\"statusCode\"]}}  URL: https://demo.invoiceninja.com/  Time: {{$now}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "3a871816-de5a-4e80-9a19-4b5dd6ecc571",
+      "name": "Send a text message",
+      "webhookId": "f8c55bf5-f04a-4a56-a01a-9c601fc63d96",
+      "credentials": {
+        "telegramApi": {
+          "id": "tMCo9KqqccOIZLUL",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "72cb296a-f9f5-4258-9bb1-525880dd4a3d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3ba34b95fe937cf7d2f9ad38fb372e055dc923b3c21ac6a10be298a74ac422ee"
+  },
+  "id": "Xqxh6C6NJ0PtNP0g",
+  "tags": []
+}
